@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINE LINK | White Glassmorphism</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/linkbest.css">
+    <link rel="stylesheet" href="css/moshn.css">
+    <link rel="stylesheet" href="css/gop.css">
+    <style>
+              /* ========== الخلفية الثابتة ========== */
+        .sections-background {
+            position: relative;
+            width: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .sections-background::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('picture/background.webp');
+            background-size: 115% auto;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-color: #070025;
+            background-blend-mode: normal;
+            opacity: 1;
+            filter: brightness(1) contrast(1) saturate(1);
+            transform: scale(1);
+            mask-image: radial-gradient(ellipse at center, black 70%, transparent 95%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 70%, transparent 95%);
+            animation: none;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .sections-background::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+        
+        
+        
+        /* ====== أزرار التصنيف الموحدة (بدون ألوان مختلفة) ====== */
+.category-card {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: 'Cairo', sans-serif;
+    background: rgba(255, 255, 255, 0.15);  /* أبيض شفاف */
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all var(--transition-base);
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    /* إزالة أي خلفية أو لون خاص */
+    backdrop-filter: none;
+    box-shadow: none;
+}
+
+.category-card:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* ضمان أن الأيقونات والنصوص لا تتأثر */
+.category-card .icon {
+    font-size: 1.2rem;
+    margin-left: 0.3rem;
+}
+    </style>
+</head>
+<body>
+    <!-- شاشة البداية -->
+    <div id="splash-screen">
+        <div class="splash-bg"></div>
+        <div class="splash-content">
+            <div class="logo-container">
+                <h1 class="logo-text">CINE LINK</h1>
+                <div class="logo-glow"></div>
+            </div>
+           <div id="login-form" class="glass-card">
+    <div class="input-group">
+        <input type="email" id="login-email" placeholder="البريد الإلكتروني" autocomplete="off">
+    </div>
+    <div class="input-group">
+        <input type="password" id="login-password" placeholder="كلمة المرور" autocomplete="off">
+    </div>
+    <div class="input-group">
+        <input type="text" id="username" placeholder="اسم المستخدم" autocomplete="off">
+    </div>
+    <p class="security-notice">
+        <span class="icon">🔒</span>
+        تنبيه: لا تدخل معلومات حقيقية
+    </p>
+    <button id="login-btn" class="btn-primary ripple">
+        <span>تسجيل دخول / إنشاء حساب</span>
+        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+    </button>
+</div>
+        </div>
+        <div class="splash-particles"></div>
+    </div>
+
+    <!-- ترحيب أول تسجيل -->
+    <div id="welcomeModal" class="welcome-modal" style="display: none;">
+        <div class="welcome-modal-content">
+            <button class="welcome-close" onclick="WelcomeModal.close(true)">✕</button>
+            <img id="welcomeImage" src="picture/welcome.png" alt="Welcome" class="welcome-image">
+            <h2 class="welcome-title">أهلاً وسهلاً بك!</h2>
+            <p class="welcome-message">
+                في <strong>CINE LINK</strong>، عالمك السينمائي يبدأ من هنا.<br>
+                استمتع بأحدث الأفلام، المسلسلات، والأنمي بجودة عالية.
+            </p>
+            <button class="welcome-btn" onclick="WelcomeModal.close(true)">✨ ابدأ الرحلة ✨</button>
+            <div class="hide-forever" onclick="WelcomeModal.hideForever()">
+                <input type="checkbox" id="dontShowAgain">
+                <label for="dontShowAgain">لا تظهر هذه الرسالة مرة أخرى</label>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-app" style="display: none;">
+        <!-- الشريط الجانبي -->
+        <nav id="side-nav" class="glass-nav">
+            <div class="nav-brand">
+                <span class="brand-text">CINE</span>
+                <span class="brand-accent">LINK</span>
+            </div>
+            <div class="nav-items">
+                <button data-page="home" class="nav-item active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>الرئيسية</span>
+                </button>
+                <button data-page="search" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                    <span>البحث</span>
+                </button>
+                <button data-page="mylist" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    <span>قائمتي</span>
+                </button>
+            </div>
+            <div class="nav-footer">
+                <button data-page="account" class="nav-item account-item">
+                    <img id="nav-avatar" src="" alt="الحساب" style="width: 36px; height: 36px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); object-fit: cover; margin-left: 10px;">
+                    <span id="nav-username">الحساب</span>
+                </button>
+            </div>
+        </nav>
+
+        <main id="content-area">
+            <div class="sections-background">
+                <div id="page-home" class="page active">
+                    <section id="hero-slider" class="immersive-slider">
+                        <div class="slider-bg-gradient"></div>
+                        <div class="slider-container" id="slider-container"></div>
+                        <div class="slider-controls">
+                            <div class="slider-progress"><div class="progress-bar" id="slider-progress-bar"></div></div>
+                            <div class="slider-dots" id="slider-dots"></div>
+                            <div class="slider-arrows">
+                                <button class="arrow-btn prev" onclick="HeroSlider.prev()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+                                <button class="arrow-btn next" onclick="HeroSlider.next()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+                            </div>
+                        </div>
+                        <div class="slider-vignette"></div>
+                    </section>
+
+                    <div class="content-wrapper">
+                        <section class="content-section latest-section">
+                            <div class="section-header">
+                                <div class="title-group"><h2 class="section-title">آخر الإضافات</h2><span class="section-count">∞</span></div>
+                            </div>
+                            <div class="infinite-scroll-wrapper" style="overflow-x: auto; width: 100%;">
+                                <div id="infinite-scroll-track" style="display: flex; flex-direction: row;"></div>
+                            </div>
+                        </section>
+
+                        <section class="content-section">
+                            <div class="section-header"><div class="title-group"><h2 class="section-title">أفلام</h2><span class="section-count">أفلام</span></div><button class="btn-text show-more" onclick="App.showSectionModal('movies2026', 'أفلام 2026')">عرض المزيد <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button></div>
+                            <div class="horizontal-scroll" id="movies-2026"></div>
+                        </section>
+
+                        <section class="content-section">
+                            <div class="section-header"><div
+                            class="title-group"><h2
+                            class="section-title">مسلسلات</h2><span
+                            class="section-count">مسلسلات</span></div><button
+                            class="btn-text show-more"
+                            onclick="App.showSectionModal('series2026', 'مسلسلات
+                            2026')">عرض المزيد <svg viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor"
+                            stroke-width="2"><polyline points="15 18 9 12 15
+                            6"/></svg></button></div>
+                            <div class="horizontal-scroll" id="series-2026"></div>
+                        </section>
+
+                        <section class="content-section">
+                            <div class="section-header"><div class="title-group"><h2 class="section-title">أنمي</h2><span class="section-count">مسلسلات</span></div><button class="btn-text show-more" onclick="App.showSectionModal('anime', 'أنمي')">عرض المزيد <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button></div>
+                            <div class="horizontal-scroll" id="anime"></div>
+                        </section>
+
+                        <section class="content-section">
+                            <div class="section-header"><div class="title-group"><h2 class="section-title">🎯 مخصص لك</h2><span class="section-count">بناءً على مشاهداتك</span></div></div>
+                            <div class="horizontal-scroll" id="personal-suggestions"></div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- صفحة البحث -->
+                <div id="page-search" class="page">
+                    <div class="search-header" style="background: rgba(255,255,255,0.04); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <div class="search-box-container">
+                            <div class="search-box" style="background: rgba(255,255,255,0.05); backdrop-filter: blur(8px); border-radius: 60px; padding: 0.5rem 1rem; margin: 1rem auto; max-width: 500px; display: flex; align-items: center;">
+                                <svg class="search-icon" width="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                                <input type="text" id="search-input" placeholder="ابحث عن فيلم، مسلسل، أنمي، ممثل..." autocomplete="off" style="flex: 1; background: transparent; border: none; padding: 0.8rem; color: white;">
+                                <button class="clear-search" id="clear-search" style="display: none; background: transparent; border: none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                            </div>
+                            <div class="search-tips" style="display: flex; gap: 0.5rem; margin-top: 0.5rem; justify-content: center; flex-wrap: wrap;"><span style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">🔍 ابحث بالاسم</span><span style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">🏷️ ابحث بالتصنيف</span><span style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">📅 ابحث بالسنة</span></div>
+                        </div>
+                    </div>
+                    <div class="search-content">
+                        <div id="categories-view"><h3 class="categories-title" style="display: flex; align-items: center; gap: 0.5rem;"><span>🎬</span> استكشف حسب التصنيف <span style="font-size: 0.7rem; color: rgba(255,255,255,0.5); font-weight: normal;">اضغط على أي تصنيف لعرض الأفلام</span></h3><div id="categories-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem;"></div></div>
+                        <div id="search-results" style="display: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1.5rem; padding: 1rem;"></div>
+                    </div>
+                </div>
+
+                <!-- صفحة قائمتي -->
+                <div id="page-mylist" class="page">
+                    <div class="page-header"><h1 class="page-title" style="background: linear-gradient(135deg, #fff, rgba(255,255,255,0.6)); -webkit-background-clip: text; background-clip: text; color: transparent;">قائمتي</h1><p class="page-subtitle" style="color: rgba(255,255,255,0.7);">الأفلام والمسلسلات المحفوظة</p></div>
+                    <div id="mylist-grid" class="content-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem;"></div>
+                    <div id="empty-mylist" class="empty-state" style="display: none; text-align: center; padding: 2rem;"><div class="empty-icon">🎬</div><h3>قائمتك فارغة</h3><p>ابدأ بإضافة أفلام ومسلسلات إلى قائمتك</p><button class="btn-primary" onclick="UI.navigate('home')">استكشف المحتوى</button></div>
+                </div>
+
+                <!-- صفحة الحساب -->
+                <div id="page-account" class="page">
+                    <div class="account-hero">
+                        <div class="account-bg"></div>
+                        <div class="account-profile">
+                            <div class="avatar-container" style="position: relative; display: inline-block;">
+                                <img id="account-avatar" src="" alt="الأيقونة" style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.4); object-fit: cover;">
+                                <button class="change-avatar-btn" onclick="changeAvatar()" style="position: absolute; bottom: 0; right: 0; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.2); border: 2px solid var(--bg-primary); color: white; display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+                            </div>
+                            <h2 id="account-username" class="account-name">اسم المستخدم</h2>
+                            <span class="account-role" style="color: rgba(255,255,255,0.7);">عضو مميز</span>
+                        </div>
+                    </div>
+                    <div class="account-content" style="padding: 0 1rem 2rem; max-width: 600px; margin: 0 auto;">
+                        <div class="settings-grid" style="display: flex; flex-direction: column; gap: 0.75rem;">
+<!-- @format -->
+<div class="setting-card" onclick="BackgroundGallery.open()">
+    <div class="setting-icon theme-icon" style="width: 44px; height: 44px; border-radius: 16px; display: flex; align-items: center; justify-content: center;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 22px; height: 22px;">
+            <rect x="2" y="3" width="20" height="14" rx="2"/>
+            <line x1="8" y1="21" x2="16" y2="21"/>
+            <line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+    </div>
+    <div class="setting-info" style="flex: 1;">
+        <span class="setting-title" style="font-weight: 600; font-size: 0.95rem;">الخلفية</span>
+        <span class="setting-value" id="background-name" style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">خلفية سينمائية 1</span>
+    </div>
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;"><polyline points="9 18 15 12 9 6"/></svg>
+</div>
+                            <div class="setting-card" onclick="shareSite()"><div class="setting-icon share-icon" style="width: 44px; height: 44px; border-radius: 16px; display: flex; align-items: center; justify-content: center;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 22px; height: 22px;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div><div class="setting-info" style="flex: 1;"><span class="setting-title">مشاركة التطبيق</span><span class="setting-value" style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">دعوة الأصدقاء</span></div><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;"><polyline points="9 18 15 12 9 6"/></svg></div>
+                            <div class="setting-card" onclick="openReportModal()"><div class="setting-icon report-icon" style="width: 44px; height: 44px; border-radius: 16px; display: flex; align-items: center; justify-content: center;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 22px; height: 22px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="setting-info" style="flex: 1;"><span class="setting-title">الدعم الفني</span><span class="setting-value" style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">إبلاغ عن مشكلة</span></div><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;"><polyline points="9 18 15 12 9 6"/></svg></div>
+                            <div class="notifications-section" style="margin-bottom: 2rem;"><div class="section-header" style="margin-bottom: 1rem;"><div class="title-group"><h3 class="section-title" style="font-size: 1.2rem;">📬 مركز الرسائل</h3><span class="section-count" id="unread-count">0 غير مقروء</span></div><button class="btn-text" onclick="Messages.markAllAsRead()">تعليم الكل كمقروء</button></div><div id="messages-container" style="display: flex; flex-direction: column; gap: 0.75rem;"></div></div>
+                            <div class="setting-card logout-card" onclick="logout()"><div class="setting-icon logout-icon" style="width: 44px; height: 44px; border-radius: 16px; display: flex; align-items: center; justify-content: center;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 22px; height: 22px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div><div class="setting-info" style="flex: 1;"><span class="setting-title" style="color: var(--danger);">تسجيل الخروج</span></div></div>
+                        </div>
+                        <div class="version-info" style="text-align: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.75rem; color: rgba(255,255,255,0.5);">الإصدار 1.0</div>
+                        <div class="cine"><span style="background: linear-gradient(135deg, #ffffff, rgba(255,255,255,0.6)); -webkit-background-clip: text; background-clip: text; color: transparent;">Cine Link</span></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- التنقل السفلي (جوال) -->
+        <nav id="bottom-nav" class="mobile-nav">
+            <div class="nav-indicator"></div>
+            <button data-page="home" class="nav-btn active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>الرئيسية</span></button>
+            <button data-page="search" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span>البحث</span></button>
+            <button data-page="mylist" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>قائمتي</span></button>
+            <button data-page="account" class="nav-btn account-nav-btn"><img id="nav-avatar-mobile" src="" alt="الحساب" style="width: 24px; height: 24px; border-radius: 50%;"><span id="nav-username-mobile">الحساب</span></button>
+        </nav>
+    </div>
+    
+    <!-- ========== معرض الخلفيات ========== -->
+<!-- @format -->
+
+<div
+	id="background-gallery-modal"
+	class="background-gallery"
+	style="display: none"
+>
+	<div
+		class="gallery-backdrop"
+		onclick="BackgroundGallery.close()"
+	></div>
+	<div class="gallery-container glass-gallery">
+	   <div class="gallery-header">
+			<h3> اختر خلفيتك السينمائية</h3>
+			<button
+				class="gallery-close"
+				onclick="BackgroundGallery.close()"
+				>✕</button
+			>
+		</div>
+
+		<!-- أزرار اختيار الأبعاد -->
+		<div class="gallery-aspect">
+			<button
+				class="aspect-btn active"
+				data-aspect="16:9"
+				onclick="BackgroundGallery.setAspect('16:9')"
+			>
+			16:9 (شاشات عريضة)
+			</button>
+			<button
+				class="aspect-btn"
+				data-aspect="9:16"
+				onclick="BackgroundGallery.setAspect('9:16')"
+			>
+				9:16 (جوال / تابلت)
+			</button>
+		</div>
+
+		<div
+			class="gallery-grid"
+			id="gallery-grid"
+		>
+			<!-- سيتم تعبئتها عبر JS -->
+		</div>
+	</div>
+</div>
+
+    <!-- ========== المودالات ========== -->
+    <!-- مودال عرض المزيد -->
+    <div id="section-modal" class="modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 9999; align-items: center; justify-content: center; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);"><div class="modal-content" style="background: rgba(15, 18, 25, 0.95); backdrop-filter: blur(20px); width: 90%; max-width: 1000px; max-height: 90vh; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,0.12);"><div class="modal-header" style="padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;"><h2 id="modal-title" style="font-size: 1.5rem; font-weight: 700;">العنوان</h2><button onclick="App.closeSectionModal()" style="background: transparent; border: none; color: var(--text-primary); cursor: pointer; padding: 0.5rem;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 24px; height: 24px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="modal-body" style="padding: 1.5rem; overflow-y: auto; flex: 1;"><div id="modal-grid" class="content-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem;"></div></div></div></div>
+
+    <!-- مودال الإبلاغ عن مشكلة (تمت استعادة المحتوى الكامل) -->
+    <div id="report-modal" class="modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 9999; align-items: center; justify-content: center; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);">
+        <div class="modal-content" style="background: var(--bg-secondary); width: 90%; max-width: 500px; border-radius: var(--radius-lg); overflow: hidden;">
+            <div class="modal-header" style="padding: 1.5rem; border-bottom: 1px solid var(--border-color);">
+                <h2 style="font-size: 1.25rem; font-weight: 700;">الإبلاغ عن مشكلة</h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.5rem;">اختر نوع المشكلة التي تواجهك</p>
+            </div>
+            <div class="modal-body" style="padding: 1.5rem;">
+                <div class="report-options" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <button onclick="App.selectReportType('broken')" class="report-option" style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-tertiary); border: 2px solid transparent; border-radius: var(--radius-md); cursor: pointer; transition: all 0.3s; text-align: right; color: var(--text-primary); font-family: 'Cairo', sans-serif;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(239, 68, 68, 0.1); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">🔗</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600;">رابط لا يعمل</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">الفيلم أو الحلقة لا تشتغل</div>
+                        </div>
+                    </button>
+                    <button onclick="App.selectReportType('quality')" class="report-option" style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-tertiary); border: 2px solid transparent; border-radius: var(--radius-md); cursor: pointer; transition: all 0.3s; text-align: right; color: var(--text-primary); font-family: 'Cairo', sans-serif;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(245, 158, 11, 0.1); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">📉</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600;">جودة منخفضة</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">جودة الصورة أو الصوت ضعيفة</div>
+                        </div>
+                    </button>
+                    <button onclick="App.selectReportType('suggestion')" class="report-option" style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-tertiary); border: 2px solid transparent; border-radius: var(--radius-md); cursor: pointer; transition: all 0.3s; text-align: right; color: var(--text-primary); font-family: 'Cairo', sans-serif;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(99, 102, 241, 0.1); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">💡</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600;">اقتراح تحسين</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">فكرة لتطوير التطبيق</div>
+                        </div>
+                    </button>
+                    <button onclick="App.selectReportType('request')" class="report-option" style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-tertiary); border: 2px solid transparent; border-radius: var(--radius-md); cursor: pointer; transition: all 0.3s; text-align: right; color: var(--text-primary); font-family: 'Cairo', sans-serif;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">🎬</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600;">طلب إضافة فيلم</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">طلب فيلم أو مسلسل جديد</div>
+                        </div>
+                    </button>
+                </div>
+                <div id="report-details" style="margin-top: 1rem; display: none;">
+                    <textarea id="report-text" placeholder="اشرح المشكلة باختصار..." style="width: 100%; padding: 1rem; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary); font-family: 'Cairo', sans-serif; resize: none; height: 100px;"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer" style="padding: 1rem 1.5rem; border-top: 1px solid var(--border-color); display: flex; gap: 0.75rem; justify-content: flex-end;">
+                <button onclick="App.closeReportModal()" style="padding: 0.6rem 1.2rem; background: transparent; border: 1px solid var(--border-color); color: var(--text-primary); border-radius: var(--radius-md); cursor: pointer; font-family: 'Cairo', sans-serif;">إلغاء</button>
+                <button onclick="App.submitReport()" id="submit-report-btn" style="padding: 0.6rem 1.2rem; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border: none; color: white; border-radius: var(--radius-md); cursor: pointer; font-family: 'Cairo', sans-serif; font-weight: 600; opacity: 0.5;" disabled>إرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- توست -->
+    <div id="toast" class="toast" style="position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(100px); background: rgba(255,255,255,0.12); backdrop-filter: blur(20px); padding: 0.75rem 1.5rem; border-radius: 60px; font-size: 0.9rem; opacity: 0; transition: all var(--transition-base); z-index: 10000; white-space: nowrap; border: 1px solid rgba(255,255,255,0.15);"><span id="toast-message"></span></div>
+
+    <!-- مودال اختيار الأفاتار -->
+    <div id="avatar-modal" class="modal" style="display: none;"><div class="modal-content" style="max-width: 90%; width: auto; min-width: 300px; background: rgba(15, 18, 25, 0.95); backdrop-filter: blur(20px); border-radius: 28px; border: 1px solid rgba(255,255,255,0.12);"><div class="modal-header" style="padding: 1rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;"><h2 style="font-size: 1.25rem; font-weight: 700;">اختر صورتك</h2><button onclick="closeAvatarModal()" style="background: transparent; border: none; color: var(--text-primary); cursor: pointer; font-size: 1.8rem;">&times;</button></div><div class="modal-body" style="padding: 1rem; overflow-x: auto; overflow-y: hidden; white-space: nowrap; text-align: center;"><div id="avatar-grid" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: nowrap;"></div></div></div></div>
+
+    <script src="core.js"></script>
+    <script>
+      // إضافة في دالة applyBackground
+const blurUrl = `picture/${folder}/thumb_${bg.file.replace('.webp', '.webp')}`;
+    </script>
+    <!-- Supabase SDK -->
+<script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    
+    // ضع بيانات مشروعك هنا
+    const SUPABASE_URL = 'https://your-project.supabase.co';
+    const SUPABASE_ANON_KEY = 'your-anon-key';
+    
+    window.supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    console.log('✅ Supabase client initialized');
+</script>
+</body>
+</html>

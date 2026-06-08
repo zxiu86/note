@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Panel | CINE LINK</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/linkbest.css">
+    <link rel="stylesheet" href="css/control.css">
+</head>
+<body>
+    <!-- ==================== التحقق من الصلاحيات ==================== -->
+
+        <!-- ==================== Sidebar ==================== -->
+        <aside class="control-sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-text">CINE</span>
+                <span class="brand-accent">LINK</span>
+                <span class="brand-badge">CTRL</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-section="dashboard" onclick="Control.switchSection('dashboard')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/>
+                        <rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    <span>لوحة التحكم</span>
+                </button>
+                
+                <button class="nav-item" data-section="users" onclick="Control.switchSection('users')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    </svg>
+                    <span>المستخدمين</span>
+                    <span class="nav-badge" id="users-count">0</span>
+                </button>
+                
+                <button class="nav-item" data-section="reports" onclick="Control.switchSection('reports')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                    </svg>
+                    <span>البلاغات</span>
+                    <span class="nav-badge" id="reports-count">0</span>
+                </button>
+                
+                <button class="nav-item" data-section="content" onclick="Control.switchSection('content')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <line x1="12" y1="8" x2="12" y2="16"/>
+                        <line x1="8" y1="12" x2="16" y2="12"/>
+                    </svg>
+                    <span>إدارة المحتوى</span>
+                </button>
+                
+                <button class="nav-item" data-section="analytics" onclick="Control.switchSection('analytics')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 20V10"/>
+                        <path d="M12 20V4"/>
+                        <path d="M6 20v-6"/>
+                    </svg>
+                    <span>الإحصائيات</span>
+                </button>
+                
+                <button class="nav-item" data-section="ads" onclick="Control.switchSection('ads')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="3" width="20" height="14" rx="2"/>
+                        <line x1="8" y1="21" x2="16" y2="21"/>
+                        <line x1="12" y1="17" x2="12" y2="21"/>
+                    </svg>
+                    <span>الإعلانات</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="admin-info">
+                    <img id="admin-avatar" src="" alt="Admin">
+                    <div>
+                        <span id="admin-name">Admin</span>
+                        <span class="admin-role">Super Admin</span>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="Control.logout()" title="تسجيل الخروج">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ==================== Main Content ==================== -->
+        <main class="control-main">
+            <!-- Mobile Header -->
+            <div class="mobile-header">
+                <button class="hamburger-btn" onclick="Control.toggleSidebar()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+                <h1 class="mobile-title" id="mobile-page-title">لوحة التحكم</h1>
+                <button class="icon-btn" onclick="Control.toggleNotifications()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                    <span class="notification-dot" id="notif-dot-mobile"></span>
+                </button>
+            </div>
+
+            <!-- Desktop Header -->
+            <header class="control-header">
+                <h1 id="page-title">لوحة التحكم</h1>
+                <div class="header-actions">
+                    <button class="icon-btn" id="refresh-btn" onclick="Control.refreshData()" title="تحديث">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"/>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- ==================== Dashboard Section ==================== -->
+            <section id="section-dashboard" class="control-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon users">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-users">0</span>
+                            <span class="stat-label">إجمالي المستخدمين</span>
+                            <span class="stat-change positive" id="users-change">+12%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon reports">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-reports">0</span>
+                            <span class="stat-label">بلاغات جديدة</span>
+                            <span class="stat-change negative" id="reports-change">+5</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon movies">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="2" width="20" height="20" rx="2.18"/>
+                                <line x1="7" y1="2" x2="7" y2="22"/>
+                                <line x1="17" y1="2" x2="17" y2="22"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-movies">0</span>
+                            <span class="stat-label">إجمالي المحتوى</span>
+                            <span class="stat-change neutral">مستقر</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon time">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-avg-time">0د</span>
+                            <span class="stat-label">متوسط المشاهدة</span>
+                            <span class="stat-change positive">+8%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3>🔥 Top 5 - المستخدمين النشطين</h3>
+                        <div class="top-list" id="top-users"></div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <h3>🎬 Top 5 - الأكثر مشاهدة</h3>
+                        <div class="top-list" id="top-movies"></div>
+                    </div>
+                </div>
+
+                <div class="activity-section">
+                    <h3>النشاط الأخير</h3>
+                    <div class="activity-list" id="activity-list"></div>
+                </div>
+                
+                <div class="stat-card">
+    <div class="stat-icon time">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+        </svg>
+    </div>
+    <div class="stat-info">
+        <span class="stat-value" id="stat-watch-hours">0</span>
+        <span class="stat-label">ساعات المشاهدة</span>
+    </div>
+</div>
+            </section>
+
+            <!-- ==================== Users Section ==================== -->
+            <section id="section-users" class="control-section">
+                <div class="section-header">
+                    <h2>إدارة المستخدمين</h2>
+                    <div class="search-box" style="max-width: 300px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="m21 21-4.35-4.35"/>
+                        </svg>
+                        <input type="text" id="search-users" placeholder="بحث بالاسم أو ZID..." onkeyup="Control.searchUsers()">
+                    </div>
+                </div>
+                
+                <!-- Desktop Table -->
+                <div class="users-table-container desktop-only">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>ZID</th>
+                                <th>المستخدم</th>
+                                <th>تاريخ الانضمام</th>
+                                <th>وقت المشاهدة</th>
+                                <th>الأفلام</th>
+                                <th>الحالة</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body"></tbody>
+                    </table>
+                </div>
+
+                <!-- Mobile Cards -->
+                <div class="mobile-users-list mobile-only" id="mobile-users-list"></div>
+            </section>
+
+            <!-- ==================== Reports Section ==================== -->
+            <section id="section-reports" class="control-section">
+                <div class="section-header">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <button class="back-btn" onclick="Control.switchSection('dashboard')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M19 12H5M12 19l-7-7 7-7"/>
+                            </svg>
+                        </button>
+                        <h2>البلاغات والشكاوى</h2>
+                    </div>
+                    <div class="filter-btns">
+                        <button class="filter-btn active" onclick="Control.filterReports('all')">الكل</button>
+                        <button class="filter-btn" onclick="Control.filterReports('new')">جديد</button>
+                        <button class="filter-btn" onclick="Control.filterReports('resolved')">تمت المعالجة</button>
+                    </div>
+                </div>
+                
+                <div class="reports-stats" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+                    <div class="mini-stat-card">
+                        <span class="mini-value" id="report-total">0</span>
+                        <span class="mini-label">إجمالي البلاغات</span>
+                    </div>
+                    <div class="mini-stat-card">
+                        <span class="mini-value" id="report-new" style="color: var(--ctrl-danger);">0</span>
+                        <span class="mini-label">جديدة</span>
+                    </div>
+                    <div class="mini-stat-card">
+                        <span class="mini-value" id="report-broken">0</span>
+                        <span class="mini-label">روابط لا تعمل</span>
+                    </div>
+                    <div class="mini-stat-card">
+                        <span class="mini-value" id="report-request">0</span>
+                        <span class="mini-label">طلبات إضافة</span>
+                    </div>
+                </div>
+
+                <div class="reports-grid" id="reports-grid"></div>
+            </section>
+
+            <!-- ==================== Content Management Section ==================== -->
+            <section id="section-content" class="control-section">
+                <div class="section-header">
+                    <h2>إدارة المحتوى</h2>
+                    <button class="btn-primary" onclick="Control.openContentModal()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px; vertical-align: middle; margin-left: 5px;">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        إضافة محتوى جديد
+                    </button>
+                </div>
+
+                <div class="content-filters">
+                    <button class="filter-btn active" onclick="Control.filterContent('all', this)">الكل</button>
+                    <button class="filter-btn" onclick="Control.filterContent('movies', this)">🎬 الأفلام</button>
+                    <button class="filter-btn" onclick="Control.filterContent('series', this)">📺 المسلسلات</button>
+                    <button class="filter-btn" onclick="Control.filterContent('anime', this)">🎌 الأنمي</button>
+                </div>
+
+                <div class="content-grid" id="content-grid"></div>
+            </section>
+
+            <!-- ==================== Analytics Section ==================== -->
+            <section id="section-analytics" class="control-section">
+                <div class="analytics-header">
+                    <h2>الإحصائيات المتقدمة</h2>
+                    <div class="date-range">
+                        <button class="filter-btn active" onclick="Control.setAnalyticsPeriod('day')">يومي</button>
+                        <button class="filter-btn" onclick="Control.setAnalyticsPeriod('week')">أسبوعي</button>
+                        <button class="filter-btn" onclick="Control.setAnalyticsPeriod('month')">شهري</button>
+                    </div>
+                </div>
+
+                <div class="analytics-grid">
+                    <!-- User Growth Chart -->
+                    <div class="chart-container large">
+                        <div class="chart-header">
+                            <h3>📈 نمو المستخدمين</h3>
+                            <div class="chart-value" id="chart-users-value">0</div>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="usersChart"></canvas>
+                        </div>
+                        <div class="chart-footer">
+                            <span class="trend up">↗ +15% عن الفترة السابقة</span>
+                        </div>
+                    </div>
+
+                    <!-- Watch Time Chart -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>⏱️ ساعات المشاهدة</h3>
+                            <div class="chart-value" id="chart-watch-value">0</div>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="watchChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Content Growth -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>🎬 إضافة المحتوى</h3>
+                            <div class="chart-value" id="chart-content-value">0</div>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="contentChart"></canvas>
+                        </div>
+                        <div class="chart-legend">
+                            <span><i style="background: #6366f1;"></i> أفلام</span>
+                            <span><i style="background: #10b981;"></i> مسلسلات</span>
+                            <span><i style="background: #f59e0b;"></i> أنمي</span>
+                        </div>
+                    </div>
+
+                    <!-- Popular Categories -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>🏆 التصنيفات الأكثر شيوعاً</h3>
+                        </div>
+                        <div class="chart-body" id="categories-chart">
+                            <!-- يملأ بالJS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== Ads Section ==================== -->
+            <section id="section-ads" class="control-section">
+                <div class="section-header">
+                    <h2>إدارة الإعلانات</h2>
+                    <button class="btn-primary" onclick="Control.saveAllAds()">حفظ الإعدادات</button>
+                </div>
+
+                <div class="ads-grid">
+                    <div class="ad-card">
+                        <div class="ad-preview" id="ad-preview-1">
+                            <span>📢 البانر العلوي</span>
+                            <small>يظهر في أعلى الصفحة</small>
+                        </div>
+                        <div class="ad-controls">
+                            <label class="switch">
+                                <input type="checkbox" id="ad-1-active" onchange="Control.toggleAdPreview(1)">
+                                <span class="slider"></span>
+                            </label>
+                            <span class="ad-status" id="ad-1-status">معطل</span>
+                        </div>
+                        <div class="ad-input">
+                            <label>كود الإعلان (HTML):</label>
+                            <textarea id="ad-1-code" rows="3" placeholder="ضع كود الإعلان هنا..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="ad-card">
+                        <div class="ad-preview" id="ad-preview-2">
+                            <span>📢 البانر الوسطي</span>
+                            <small>يظهر بين الأقسام</small>
+                        </div>
+                        <div class="ad-controls">
+                            <label class="switch">
+                                <input type="checkbox" id="ad-2-active" onchange="Control.toggleAdPreview(2)">
+                                <span class="slider"></span>
+                            </label>
+                            <span class="ad-status" id="ad-2-status">معطل</span>
+                        </div>
+                        <div class="ad-input">
+                            <label>كود الإعلان (HTML):</label>
+                            <textarea id="ad-2-code" rows="3" placeholder="ضع كود الإعلان هنا..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="ad-card">
+                        <div class="ad-preview" id="ad-preview-3">
+                            <span>📢 البانر السفلي</span>
+                            <small>يظهر في أسفل الصفحة</small>
+                        </div>
+                        <div class="ad-controls">
+                            <label class="switch">
+                                <input type="checkbox" id="ad-3-active" onchange="Control.toggleAdPreview(3)">
+                                <span class="slider"></span>
+                            </label>
+                            <span class="ad-status" id="ad-3-status">معطل</span>
+                        </div>
+                        <div class="ad-input">
+                            <label>كود الإعلان (HTML):</label>
+                            <textarea id="ad-3-code" rows="3" placeholder="ضع كود الإعلان هنا..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- قسم النسخ الاحتياطي -->
+<div id="backup-section" style="margin-top: 2rem;">
+    <!-- سيتم تعبئته بواسطة JavaScript -->
+</div>
+            
+        </main>
+    </div>
+
+    <!-- ==================== User Details Modal ==================== -->
+    <div id="user-modal" class="control-modal">
+        <div class="modal-backdrop" onclick="Control.closeUserModal()"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="Control.closeUserModal()">✕</button>
+            
+            <div class="user-modal-header">
+                <img id="modal-user-avatar" src="" alt="">
+                <div>
+                    <h2 id="modal-user-name"></h2>
+                    <span id="modal-user-zid" style="font-family: monospace; color: var(--ctrl-text-muted);"></span>
+                </div>
+            </div>
+            
+            <div class="user-modal-stats">
+                <div class="mini-stat">
+                    <span class="mini-value" id="modal-user-time">0</span>
+                    <span class="mini-label">دقيقة مشاهدة</span>
+                </div>
+                <div class="mini-stat">
+                    <span class="mini-value" id="modal-user-movies">0</span>
+                    <span class="mini-label">فيلم مشاهد</span>
+                </div>
+                <div class="mini-stat">
+                    <span class="mini-value" id="modal-user-reports">0</span>
+                    <span class="mini-label">بلاغات</span>
+                </div>
+            </div>
+            
+            <div class="admin-message">
+                <h4>إرسال رسالة للمستخدم</h4>
+                <textarea id="admin-message-text" placeholder="اكتب رسالتك هنا..."></textarea>
+                <button class="btn-primary" onclick="Control.sendMessage()" style="width: 100%;">إرسال رسالة</button>
+            </div>
+            
+            <div class="user-modal-actions">
+                <button class="btn-warning" onclick="Control.toggleBan()">
+                    <span id="ban-text">حظر المستخدم</span>
+                </button>
+                <button class="btn-danger" onclick="Control.deleteUser()">حذف نهائي</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== Content Add/Edit Modal ==================== -->
+    <div id="content-modal" class="control-modal">
+        <div class="modal-backdrop" onclick="Control.closeContentModal()"></div>
+        <div class="modal-content" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
+            <button class="modal-close" onclick="Control.closeContentModal()">✕</button>
+            
+            <h2 id="content-modal-title" style="margin-bottom: 1.5rem;">إضافة محتوى جديد</h2>
+            
+            <form id="content-form" onsubmit="Control.saveContent(event)">
+                <input type="hidden" id="content-id">
+                <input type="hidden" id="content-edit-type">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>نوع المحتوى</label>
+                        <select id="content-type" required onchange="Control.onContentTypeChange()">
+                            <option value="movies">🎬 فيلم</option>
+                            <option value="series">📺 مسلسل</option>
+                            <option value="anime">🎌 أنمي</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>العنوان</label>
+                        <input type="text" id="content-title" required placeholder="اسم الفيلم أو المسلسل">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>سنة الإصدار</label>
+                        <input type="number" id="content-year" required placeholder="2026">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>التصنيف</label>
+                        <select id="content-category" required>
+                            <option value="أكشن">أكشن</option>
+                            <option value="مغامرة">مغامرة</option>
+                            <option value="كوميدي">كوميدي</option>
+                            <option value="جريمة">جريمة</option>
+                            <option value="دراما">دراما</option>
+                            <option value="عائلي">عائلي</option>
+                            <option value="خيال">خيال</option>
+                            <option value="تاريخي">تاريخي</option>
+                            <option value="رعب">رعب</option>
+                            <option value="غموض">غموض</option>
+                            <option value="رومانسي">رومانسي</option>
+                            <option value="خيال علمي">خيال علمي</option>
+                            <option value="تشويق وإثارة">تشويق وإثارة</option>
+                            <option value="حرب">حرب</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Poster Selection -->
+                <div class="form-group">
+                    <label>صورة البوستر</label>
+                    <div class="poster-tabs">
+                        <button type="button" class="poster-tab active" onclick="Control.switchPosterTab('url')">🔗 رابط URL</button>
+                        <button type="button" class="poster-tab" onclick="Control.switchPosterTab('file')">📁 رفع صورة</button>
+                    </div>
+                    
+                    <div id="poster-url-box" class="poster-input-box">
+                        <input type="url" id="content-poster" placeholder="https://example.com/image.jpg">
+                        <small>أدخل رابط مباشر للصورة</small>
+                    </div>
+                    
+                    <div id="poster-file-box" class="poster-input-box" style="display: none;">
+                        <input type="file" id="content-poster-file" accept="image/*" onchange="Control.handlePosterUpload(event)">
+                        <small>الحد الأقصى 5 ميجابايت</small>
+                        <img id="poster-preview-img" style="display: none; max-width: 200px; margin-top: 10px; border-radius: 8px;">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label id="duration-label">المدة / عدد الحلقات</label>
+                        <input type="text" id="content-duration" placeholder="مثال: 120 دقيقة أو 10 حلقات">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>التقييم (اختياري)</label>
+                        <input type="text" id="content-rating" placeholder="مثال: 8.5">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>رابط المشاهدة 1 (جودة عالية)</label>
+                    <input type="url" id="content-link1" placeholder="https://...">
+                </div>
+
+                <div class="form-group">
+                    <label>رابط المشاهدة 2 (جودة متوسطة/بديل)</label>
+                    <input type="url" id="content-link2" placeholder="https://...">
+                </div>
+
+                <div class="form-group">
+                    <label>وصف القصة</label>
+                    <textarea id="content-description" rows="3" placeholder="اكتب وصفاً مختصراً..."></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="Control.closeContentModal()">إلغاء</button>
+                    <button type="submit" class="btn-primary">حفظ المحتوى</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="control-toast" class="control-toast"></div>
+  <script src="js/core/data.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/stats/stats.js"></script>
+<script src="js/admin/auth.js"></script>
+<script src="js/admin/control.js"></script>
+
+<script>
+    // نقطة الدخول الوحيدة هي Auth
+    if (typeof AdminAuth !== 'undefined') {
+        AdminAuth.checkAccess();
+    } else {
+        console.error('AdminAuth not loaded');
+    }
+</script>
+
+</body>
+</html>

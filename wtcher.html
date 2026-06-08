@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشاهدة | CINE LINK</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/linkbest.css">
+    <style>
+
+/* ========== Page Veil (Transition) ========== */
+.page-veil {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: #0a0a0f;
+    z-index: 99999;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.page-veil.visible   { opacity: 1; }
+.page-veil.invisible { opacity: 0; }
+
+/* ========== Layout ========== */
+.watcher-root {
+    min-height: 100vh;
+    background: var(--bg-primary);
+    display: flex;
+    flex-direction: column;
+}
+
+/* ========== Top Bar ========== */
+.watch-topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 200;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.25rem;
+    background: linear-gradient(to bottom, rgba(10,10,15,0.98) 0%, rgba(10,10,15,0.0) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.topbar-back {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    padding: 0.45rem 1rem;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: all var(--transition-base);
+    text-decoration: none;
+}
+.topbar-back:hover {
+    background: rgba(99,102,241,0.2);
+    border-color: var(--accent-primary);
+    transform: translateX(3px);
+}
+.topbar-back svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+.topbar-brand {
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+.topbar-brand .accent { color: var(--accent-primary); }
+
+.topbar-home {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: transparent;
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.8rem;
+    transition: all var(--transition-base);
+}
+.topbar-home:hover {
+    color: var(--text-primary);
+    border-color: rgba(255,255,255,0.2);
+}
+.topbar-home svg { width: 16px; height: 16px; }
+
+/* ========== Video Area ========== */
+.video-area {
+    margin-top: 60px;
+    width: 100%;
+    background: #000;
+    position: relative;
+}
+
+.video-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 72vh;
+    background: #000;
+    position: relative;
+    overflow: hidden;
+}
+
+.video-frame iframe,
+.video-frame video {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    border: none;
+    display: block;
+}
+
+/* Empty / Error state */
+.video-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    background: #000;
+    color: var(--text-secondary);
+    text-align: center;
+    padding: 2rem;
+}
+.video-empty .ve-icon {
+    font-size: 3.5rem;
+    line-height: 1;
+    filter: grayscale(0.3);
+}
+.video-empty .ve-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+.video-empty .ve-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    max-width: 320px;
+}
+
+/* Loading Spinner */
+.video-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+}
+.spin-ring {
+    width: 48px; height: 48px;
+    border: 3px solid rgba(99,102,241,0.2);
+    border-top-color: var(--accent-primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ========== Server Bar ========== */
+.server-bar {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.65rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.server-bar::-webkit-scrollbar { display: none; }
+
+.srv-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.srv-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.38rem 1rem;
+    border-radius: var(--radius-full);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: all var(--transition-base);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.srv-btn.active {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 0 18px rgba(99,102,241,0.35);
+}
+.srv-btn:not(.active):hover {
+    border-color: rgba(99,102,241,0.4);
+    color: var(--text-primary);
+}
+.srv-btn.disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.srv-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+/* ========== Info Section ========== */
+.watch-body {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 1.5rem;
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+.watch-poster-col img {
+    width: 140px;
+    aspect-ratio: 2/3;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg), 0 0 40px rgba(99,102,241,0.15);
+    display: block;
+}
+
+.watch-info-col {}
+
+.watch-title {
+    font-size: clamp(1.15rem, 3.5vw, 1.9rem);
+    font-weight: 900;
+    line-height: 1.25;
+    margin-bottom: 0.75rem;
+}
+
+.watch-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+}
+
+.wbadge {
+    padding: 0.2rem 0.7rem;
+    border-radius: var(--radius-full);
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+}
+.wbadge.cat {
+    background: rgba(99,102,241,0.12);
+    border-color: rgba(99,102,241,0.3);
+    color: #a5b4fc;
+}
+.wbadge.year { }
+.wbadge.dur { }
+.wbadge.rating {
+    background: rgba(245,158,11,0.1);
+    border-color: rgba(245,158,11,0.3);
+    color: #fcd34d;
+}
+
+/* Rating Stars */
+.watch-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+}
+.stars {
+    display: flex;
+    gap: 0.15rem;
+}
+.stars span {
+    font-size: 1.25rem;
+    color: #374151;
+    cursor: pointer;
+    transition: color 0.15s, transform 0.15s;
+    user-select: none;
+}
+.stars span:hover,
+.stars span.lit { color: var(--gold); }
+.stars span:hover { transform: scale(1.2); }
+.rate-txt {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+/* Description */
+.watch-desc {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.85;
+    border-top: 1px solid var(--border-color);
+    padding-top: 1rem;
+    margin-top: 0.5rem;
+}
+
+/* ========== Similar ========== */
+.similar-wrap {
+    max-width: 1100px;
+    margin: 0 auto 4rem;
+    padding: 0 1.25rem;
+}
+
+.similar-head {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1.1rem;
+}
+.similar-head::before {
+    content: '';
+    width: 4px; height: 22px;
+    background: var(--accent-primary);
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+.similar-head h2 {
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+.sim-count {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    background: var(--bg-tertiary);
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-color);
+}
+
+.similar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.9rem;
+}
+
+.sim-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    cursor: pointer;
+    transition: all var(--transition-base);
+}
+.sim-card:hover {
+    border-color: rgba(99,102,241,0.5);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.5), 0 0 20px rgba(99,102,241,0.15);
+}
+.sim-card img {
+    width: 100%;
+    aspect-ratio: 2/3;
+    object-fit: cover;
+    display: block;
+}
+.sim-card .sc-info {
+    padding: 0.5rem 0.6rem 0.6rem;
+}
+.sim-card .sc-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 0.2rem;
+}
+.sim-card .sc-meta {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+/* ========== Mobile ========== */
+@media (max-width: 600px) {
+    .watch-body {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        padding: 1.25rem 1rem 1rem;
+    }
+    .watch-poster-col img {
+        width: 100px;
+    }
+    .watch-poster-col {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    .watch-poster-col .poster-mobile-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+    }
+    .server-bar { padding: 0.55rem 1rem; }
+    .topbar-home span { display: none; }
+}
+
+@media (min-width: 601px) {
+    .poster-mobile-info { display: none; }
+}
+
+    </style>
+</head>
+<body>
+
+<!-- ======= PAGE VEIL (transition) ======= -->
+<div class="page-veil visible" id="page-veil"></div>
+
+<div class="watcher-root">
+
+    <!-- ===== TOP BAR ===== -->
+    <div class="watch-topbar">
+        <button class="topbar-back" onclick="Watcher.back()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            تفاصيل
+        </button>
+
+        <div class="topbar-brand">CINE <span class="accent">LINK</span></div>
+
+        <button class="topbar-home" onclick="Watcher.goHome()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span>الرئيسية</span>
+        </button>
+    </div>
+
+    <!-- ===== VIDEO AREA ===== -->
+    <div class="video-area">
+        <div class="video-frame" id="video-frame">
+            <div class="video-loading" id="video-loading">
+                <div class="spin-ring"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SERVER BAR ===== -->
+    <div class="server-bar">
+        <span class="srv-label">🖥️ اختر السيرفر :</span>
+        <button class="srv-btn active" id="srv-btn-1" onclick="Watcher.switchServer(1)">
+            <span class="srv-dot"></span>
+            سيرفر 1 — جودة عالية
+        </button>
+        <button class="srv-btn" id="srv-btn-2" onclick="Watcher.switchServer(2)">
+            <span class="srv-dot"></span>
+            سيرفر 2 — بديل
+        </button>
+    </div>
+
+    <!-- ===== MOVIE INFO ===== -->
+    <div class="watch-body">
+
+        <!-- Poster Column -->
+        <div class="watch-poster-col">
+            <img id="watch-poster" src="" alt="بوستر">
+            <!-- Mobile: title below poster -->
+            <div class="poster-mobile-info">
+                <div class="watch-title" id="watch-title-m" style="font-size:1rem;margin-bottom:0.4rem;">...</div>
+                <div class="watch-badges" id="watch-badges-m"></div>
+            </div>
+        </div>
+
+        <!-- Info Column -->
+        <div class="watch-info-col">
+            <h1 class="watch-title" id="watch-title">جارٍ التحميل...</h1>
+            <div class="watch-badges" id="watch-badges"></div>
+
+            <!-- Rating -->
+            <div class="watch-rating">
+                <div class="stars" id="watch-stars">
+                    <span data-v="1">★</span>
+                    <span data-v="2">★</span>
+                    <span data-v="3">★</span>
+                    <span data-v="4">★</span>
+                    <span data-v="5">★</span>
+                </div>
+                <span class="rate-txt" id="rate-txt">قيّم الفيلم</span>
+            </div>
+
+            <p class="watch-desc" id="watch-desc">جارٍ تحميل التفاصيل...</p>
+        </div>
+    </div>
+
+    <!-- ===== SIMILAR ===== -->
+    <div class="similar-wrap">
+        <div class="similar-head">
+            <h2>محتوى مشابه</h2>
+            <span class="sim-count" id="sim-count">0 عنصر</span>
+        </div>
+        <div class="similar-grid" id="similar-grid">
+            <!-- filled by JS -->
+        </div>
+    </div>
+
+</div><!-- /watcher-root -->
+
+<script src="js/data.js"></script>
+<script src="js/storage.js"></script>
+<script>
+/**
+ * CINE LINK — WATCHER PAGE
+ * wtcher.html — مشغل الفيديو السينمائي
+ */
+const Watcher = {
+    movieId  : null,
+    server   : 1,
+    movie    : null,
+
+    // ─── Bootstrap ──────────────────────────────────────
+    init: function() {
+        // Fade in
+        requestAnimationFrame(() => {
+            setTimeout(() => {
+                var veil = document.getElementById('page-veil');
+                if (veil) veil.classList.replace('visible', 'invisible');
+            }, 30);
+        });
+
+        var p = new URLSearchParams(window.location.search);
+        this.movieId = p.get('id');
+        this.server  = parseInt(p.get('server') || '1', 10);
+
+        if (!this.movieId) {
+            this.navigate('cine.html');
+            return;
+        }
+
+        this.loadMovie();
+        this.bindRating();
+    },
+
+    // ─── Load ───────────────────────────────────────────
+    loadMovie: function() {
+        var all = [
+            ...ContentManager.getMovies(),
+            ...ContentManager.getSeries(),
+            ...ContentManager.getAnime()
+        ];
+
+        var movie = all.find(function(m) { return m.id == this.movieId; }, this);
+
+        if (!movie) {
+            this.showVideoError('المحتوى غير موجود أو تم حذفه', '⚠️');
+            document.getElementById('watch-title').textContent = '⚠️ خطأ';
+            document.getElementById('watch-desc').textContent = 'سيتم إعادة توجيهك...';
+            setTimeout(() => this.navigate('cine.html'), 2500);
+            return;
+        }
+
+        this.movie = movie;
+        this.renderInfo(movie);
+        this.loadPlayer(this.server);
+        this.renderSimilar(movie);
+        this.loadSavedRating();
+    },
+
+    // ─── Render Info ────────────────────────────────────
+    renderInfo: function(m) {
+        document.title = (m.titleAr || 'مشاهدة') + ' | CINE LINK';
+
+        // Poster
+        var poster = document.getElementById('watch-poster');
+        poster.src = m.poster || '';
+        poster.onerror = function() {
+            this.src = 'https://via.placeholder.com/300x450/1a1d2e/6366f1?text=CINE+LINK';
+        };
+
+        // Title (desktop + mobile)
+        document.getElementById('watch-title').textContent   = m.titleAr || '';
+        document.getElementById('watch-title-m').textContent = m.titleAr || '';
+
+        // Badges
+        var badgeHTML = '';
+        if (m.category)  badgeHTML += '<span class="wbadge cat">' + m.category + '</span>';
+        if (m.year)       badgeHTML += '<span class="wbadge year">' + m.year + '</span>';
+        if (m.duration)   badgeHTML += '<span class="wbadge dur">' + m.duration + '</span>';
+        if (m.episodes)   badgeHTML += '<span class="wbadge dur">' + m.episodes + '</span>';
+        if (m.rating)     badgeHTML += '<span class="wbadge rating">⭐ ' + m.rating + '</span>';
+
+        document.getElementById('watch-badges').innerHTML   = badgeHTML;
+        document.getElementById('watch-badges-m').innerHTML = badgeHTML;
+
+        // Description
+        document.getElementById('watch-desc').textContent = m.description || 'لا يوجد وصف متوفر لهذا المحتوى.';
+
+        // Server 2 dimmed if no link
+        if (!m.watchLink2 || !m.watchLink2.trim()) {
+            document.getElementById('srv-btn-2').classList.add('disabled');
+        }
+    },
+
+    // ─── Video Player ────────────────────────────────────
+    loadPlayer: function(serverNum) {
+        if (!this.movie) return;
+        this.server = serverNum;
+
+        var link = serverNum === 1 ? this.movie.watchLink1 : this.movie.watchLink2;
+        var frame = document.getElementById('video-frame');
+
+        // Update buttons
+        document.getElementById('srv-btn-1').classList.toggle('active', serverNum === 1);
+        document.getElementById('srv-btn-2').classList.toggle('active', serverNum === 2);
+
+        // No link
+        if (!link || !link.trim()) {
+            this.showVideoError(
+                'الرابط غير متوفر حالياً',
+                '🔗',
+                'جارٍ تجهيز هذا السيرفر. جرّب السيرفر الآخر.'
+            );
+            return;
+        }
+
+        // Loading state
+        frame.innerHTML = '<div class="video-loading"><div class="spin-ring"></div></div>';
+
+        setTimeout(() => {
+            var html = '';
+
+            if (link.includes('youtube.com') || link.includes('youtu.be')) {
+                // YouTube
+                var vid = '';
+                if (link.includes('v='))          vid = link.split('v=')[1].split('&')[0];
+                else if (link.includes('youtu.be')) vid = link.split('youtu.be/')[1].split('?')[0];
+                else                               vid = link.split('/').pop().split('?')[0];
+                html = '<iframe src="https://www.youtube.com/embed/' + vid
+                     + '?autoplay=1&rel=0&modestbranding=1" '
+                     + 'allowfullscreen allow="autoplay; fullscreen; picture-in-picture"></iframe>';
+
+            } else if (link.includes('vimeo.com')) {
+                var vimeoId = link.split('/').filter(Boolean).pop().split('?')[0];
+                html = '<iframe src="https://player.vimeo.com/video/' + vimeoId
+                     + '?autoplay=1&title=0&byline=0&portrait=0" '
+                     + 'allowfullscreen allow="autoplay; fullscreen"></iframe>';
+
+            } else if (link.includes('drive.google.com')) {
+                // Google Drive
+                var driveId = link.match(/\/d\/([a-zA-Z0-9_-]+)/);
+                if (driveId) {
+                    html = '<iframe src="https://drive.google.com/file/d/' + driveId[1]
+                         + '/preview" allowfullscreen allow="autoplay; fullscreen"></iframe>';
+                } else {
+                    html = '<iframe src="' + link + '" allowfullscreen allow="autoplay; fullscreen"></iframe>';
+                }
+
+            } else if (/\.(mp4|webm|ogg|mkv|avi)(\?|$)/i.test(link)) {
+                // Direct video file
+                html = '<video controls autoplay playsinline style="width:100%;height:100%;background:#000">'
+                     + '<source src="' + link + '" type="video/mp4">'
+                     + '<source src="' + link + '" type="video/webm">'
+                     + 'متصفحك لا يدعم تشغيل الفيديو.'
+                     + '</video>';
+
+            } else {
+                // Generic iframe (embedding services)
+                html = '<iframe src="' + link + '" allowfullscreen allow="autoplay; fullscreen; picture-in-picture"></iframe>';
+            }
+
+            frame.innerHTML = html;
+        }, 350);
+    },
+
+    showVideoError: function(title, icon, sub) {
+        var frame = document.getElementById('video-frame');
+        frame.innerHTML =
+            '<div class="video-empty">'
+          + '  <div class="ve-icon">' + (icon || '🎬') + '</div>'
+          + '  <div class="ve-title">' + title + '</div>'
+          + (sub ? '<div class="ve-sub">' + sub + '</div>' : '')
+          + '</div>';
+    },
+
+    switchServer: function(num) {
+        var btn = document.getElementById('srv-btn-' + num);
+        if (btn && btn.classList.contains('disabled')) {
+            // Flash to show it's disabled
+            btn.style.animation = 'none';
+            return;
+        }
+        if (num === this.server) return;
+        this.loadPlayer(num);
+    },
+
+    // ─── Rating ─────────────────────────────────────────
+    bindRating: function() {
+        var self   = this;
+        var stars  = document.querySelectorAll('#watch-stars span');
+
+        stars.forEach(function(star) {
+            star.addEventListener('mouseenter', function() {
+                var val = parseInt(this.getAttribute('data-v'));
+                stars.forEach(function(s, i) { s.classList.toggle('lit', i < val); });
+            });
+            star.addEventListener('mouseleave', function() {
+                var saved = localStorage.getItem('rating_' + self.movieId);
+                stars.forEach(function(s, i) {
+                    s.classList.toggle('lit', saved && i < parseInt(saved));
+                });
+            });
+            star.addEventListener('click', function() {
+                var val = this.getAttribute('data-v');
+                localStorage.setItem('rating_' + self.movieId, val);
+                stars.forEach(function(s, i) { s.classList.toggle('lit', i < parseInt(val)); });
+                document.getElementById('rate-txt').textContent = 'تقييمك: ' + val + ' ⭐';
+            });
+        });
+    },
+
+    loadSavedRating: function() {
+        var saved = localStorage.getItem('rating_' + this.movieId);
+        if (!saved) return;
+        var stars = document.querySelectorAll('#watch-stars span');
+        stars.forEach(function(s, i) { s.classList.toggle('lit', i < parseInt(saved)); });
+        document.getElementById('rate-txt').textContent = 'تقييمك: ' + saved + ' ⭐';
+    },
+
+    // ─── Similar Content ────────────────────────────────
+    renderSimilar: function(current) {
+        var all = [
+            ...ContentManager.getMovies(),
+            ...ContentManager.getSeries(),
+            ...ContentManager.getAnime()
+        ];
+
+        var similar = all.filter(function(item) {
+            return item.id != current.id && (
+                item.category === current.category ||
+                Math.abs((item.year || 0) - (current.year || 0)) <= 2
+            );
+        }).slice(0, 8);
+
+        var grid = document.getElementById('similar-grid');
+        var count = document.getElementById('sim-count');
+
+        if (count) count.textContent = similar.length + ' عنصر';
+
+        if (similar.length === 0) {
+            grid.innerHTML = '<p style="color:var(--text-muted);font-size:0.9rem;padding:1rem 0;">لا يوجد محتوى مشابه حالياً.</p>';
+            return;
+        }
+
+        grid.innerHTML = similar.map(function(item) {
+            return '<div class="sim-card" onclick="Watcher.goToMovie(' + item.id + ')">'
+                 + '  <img src="' + item.poster + '" alt="' + (item.titleAr || '') + '" loading="lazy"'
+                 + '       onerror="this.src=\'https://via.placeholder.com/200x300/1a1d2e/6366f1?text=CINE\'">'
+                 + '  <div class="sc-info">'
+                 + '    <div class="sc-title">' + (item.titleAr || '') + '</div>'
+                 + '    <div class="sc-meta">' + (item.year || '') + ' · ' + (item.category || '') + '</div>'
+                 + '  </div>'
+                 + '</div>';
+        }).join('');
+    },
+
+    // ─── Navigation ─────────────────────────────────────
+    back: function() {
+        this.navigate('movie.html?id=' + this.movieId);
+    },
+
+    goHome: function() {
+        this.navigate('cine.html');
+    },
+
+    goToMovie: function(id) {
+        this.navigate('movie.html?id=' + id);
+    },
+
+    navigate: function(url) {
+        var veil = document.getElementById('page-veil');
+        if (veil) {
+            veil.classList.replace('invisible', 'visible');
+            setTimeout(function() { window.location.href = url; }, 380);
+        } else {
+            window.location.href = url;
+        }
+    }
+};
+
+document.addEventListener('DOMContentLoaded', function() { Watcher.init(); });
+</script>
+</body>
+</html>

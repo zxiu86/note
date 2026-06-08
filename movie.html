@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تفاصيل الفيلم | CINE LINK</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/linkbest.css">
+    <link rel="stylesheet" href="css/movie.css">
+    <style>
+        /* ===== Page Veil (Transition) ===== */
+        #page-veil {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #0a0a0f;
+            z-index: 99999;
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #page-veil.invisible { opacity: 0; }
+        #page-veil.visible   { opacity: 1; }
+    </style>
+</head>
+<body>
+    <!-- Page Veil for transitions -->
+    <div id="page-veil" class="visible"></div>
+
+    <!-- زر رجوع -->
+    <button class="back-btn" onclick="MovieApp.navigateTo('cine.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+    </button>
+
+    <!-- الخلفية الكبيرة -->
+    <div class="movie-hero">
+        <div class="backdrop-image" id="movie-backdrop"></div>
+        <div class="backdrop-overlay"></div>
+
+        <div class="movie-hero-content">
+            <div class="poster-container">
+                <img id="movie-poster" src="" alt="بوستر الفيلم">
+            </div>
+
+            <div class="movie-info">
+                <h1 id="movie-title" class="movie-title">جارٍ التحميل...</h1>
+
+                <div class="meta-info">
+                    <span class="badge" id="movie-year">2024</span>
+                    <span class="badge" id="movie-category">أكشن</span>
+                    <span class="duration" id="movie-duration">120 دقيقة</span>
+                </div>
+
+                <!-- التقييم بالنجوم -->
+                <div class="rating-section">
+                    <div class="stars" id="user-rating">
+                        <span data-value="1">★</span>
+                        <span data-value="2">★</span>
+                        <span data-value="3">★</span>
+                        <span data-value="4">★</span>
+                        <span data-value="5">★</span>
+                    </div>
+                    <span class="rating-text" id="rating-text">قم بتقييم الفيلم</span>
+                </div>
+
+                <!-- أزرار المشاهدة -->
+                <div class="watch-buttons">
+                    <button class="watch-btn primary"  onclick="watchMovie('URL', 123, 'movie')">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        مشاهدة — سيرفر 1
+                    </button>
+                    <button class="watch-btn secondary"  onclick="watchMovie('URL', 123, 'movie')">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        مشاهدة — سيرفر 2
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="movie-details">
+        <section class="description-section">
+            <h2>القصة</h2>
+            <p id="movie-description">جارٍ تحميل التفاصيل...</p>
+        </section>
+
+        <section class="similar-section">
+            <div class="section-header">
+                <h2>محتوى مشابه</h2>
+                <span class="section-count" id="similar-count">0 عنصر</span>
+            </div>
+            <div class="similar-grid" id="similar-movies">
+                <!-- يملأ بالJavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="js/core/data.js"></script>
+    <script src="js/core/storage.js"></script>
+    <script src="js/ststs/stats.js"></script>
+    <script src="js/ststs/suggestions.js"></script>
+    <script src="js/content/movie.js"></script>
+    
+    <script>
+function watchMovie(link, contentId, contentType) {
+    // تسجيل المشاهدة
+    if (typeof Stats !== 'undefined') {
+        Stats.recordWatch(contentId, contentType, null, link);
+    }
+    // فتح رابط المشاهدة
+    window.open(link, '_blank');
+}
+</script>
+</body>
+</html>
